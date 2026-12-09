@@ -1,5 +1,487 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Painel</title>
-<style>body{font-family:system-ui,sans-serif;background:#f6f4ef;color:#222;display:grid;place-items:center;min-height:100vh;margin:0}p{max-width:30em;text-align:center;line-height:1.5}</style>
-</head><body><p>O painel aparece aqui depois da primeira atualização automática.</p></body></html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Painel · Fé em Quadros</title>
+<!--PREVIA-->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f4ef; --surface-1: #ffffff; --surface-2: #f1eee8; --border: #e2ddd3;
+  --text-primary: #191919; --text-secondary: #5e5e5e; --text-muted: #8a8a8a;
+  --accent: #8a5a12; --accent-soft: #f6e7c8;
+  --grid: #ebe7df; --axis: #bdb7ab;
+  --s-youtube: #257de0; --s-instagram: #f47230; --s-facebook: #00b894; --s-threads: #f2a600; --s-tiktok: #ee7fac;
+  --seq: #257de0; --seq-track: #e4eefb;
+  --good: #0aac23; --good-text: #006c10; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  --shadow: 0 1px 2px rgba(0,0,0,.06), 0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #111111; --surface-1: #191919; --surface-2: #222222; --border: #2f2f2f;
+    --text-primary: #efefef; --text-secondary: #a8a8a8; --text-muted: #7d7d7d;
+    --accent: #f0c46a; --accent-soft: #3a2e17;
+    --grid: #2a2a2a; --axis: #4a4a4a;
+    --s-youtube: #338ced; --s-instagram: #e76624; --s-facebook: #00a888; --s-threads: #d28e05; --s-tiktok: #e24d8b;
+    --seq: #338ced; --seq-track: #1f2a38;
+    --good-text: #4fd067;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111; --surface-1: #191919; --surface-2: #222222; --border: #2f2f2f;
+  --text-primary: #efefef; --text-secondary: #a8a8a8; --text-muted: #7d7d7d;
+  --accent: #f0c46a; --accent-soft: #3a2e17;
+  --grid: #2a2a2a; --axis: #4a4a4a;
+  --s-youtube: #338ced; --s-instagram: #e76624; --s-facebook: #00a888; --s-threads: #d28e05; --s-tiktok: #e24d8b;
+  --seq: #338ced; --seq-track: #1f2a38;
+  --good-text: #4fd067;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text-primary); }
+a { color: var(--accent); }
+button, select, input { font: inherit; color: inherit; }
+.oculto { display: none !important; }
+/* ---------- acesso ---------- */
+#acesso { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.cartao-acesso { background: var(--surface-1); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: min(420px, 100%); box-shadow: var(--shadow); }
+.cartao-acesso h1 { margin: 0 0 4px; font-size: 22px; }
+.cartao-acesso p { margin: 0 0 20px; color: var(--text-secondary); }
+.campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.campo input[type=password] { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); }
+.lembrar { display: flex; gap: 8px; align-items: center; color: var(--text-secondary); font-size: 14px; margin-bottom: 18px; }
+.botao { background: var(--accent); color: var(--surface-1); border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 650; cursor: pointer; }
+.botao.sec { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); }
+.botao:disabled { opacity: .6; cursor: wait; }
+.erro { color: var(--critical); font-size: 14px; min-height: 20px; margin-top: 10px; }
+/* ---------- estrutura ---------- */
+header.topo { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+.topo-in { max-width: 1200px; margin: 0 auto; padding: 12px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.marca { font-weight: 750; font-size: 17px; margin-right: auto; }
+.marca small { display: block; font-weight: 400; font-size: 12px; color: var(--text-secondary); }
+nav.abas { display: flex; gap: 4px; flex-wrap: wrap; }
+nav.abas button { background: none; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text-secondary); }
+nav.abas button[aria-selected=true] { background: var(--accent-soft); color: var(--text-primary); font-weight: 650; }
+.icone-bt { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+section.painel { display: grid; gap: 18px; }
+.grade { display: grid; gap: 18px; grid-template-columns: repeat(12, 1fr); }
+.c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c6 { grid-column: span 6; } .c4 { grid-column: span 4; }
+@media (max-width: 900px) { .c8, .c6, .c4 { grid-column: span 12; } }
+.caixa { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.caixa h2 { font-size: 16px; margin: 0 0 4px; }
+.caixa .sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 14px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+.tile .rot { color: var(--text-secondary); font-size: 13px; }
+.tile .num { font-size: 30px; font-weight: 750; letter-spacing: -.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tile .det { color: var(--text-muted); font-size: 12px; }
+/* ---------- listas e tabelas ---------- */
+.lista-atencao { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lista-atencao li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); }
+.lista-atencao li .ic { font-size: 16px; line-height: 1.3; }
+.ok-vazio { color: var(--good-text); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { color: var(--text-secondary); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; position: sticky; top: 0; background: var(--surface-1); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr.clicavel { cursor: pointer; }
+tbody tr.clicavel:hover { background: var(--surface-2); }
+.rolagem { overflow: auto; max-height: 70vh; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
+.chip .bol { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); }
+.chip.good .bol { background: var(--good); } .chip.warning .bol { background: var(--warning); } .chip.serious .bol { background: var(--serious); } .chip.critical .bol { background: var(--critical); } .chip.info .bol { background: var(--seq); }
+.rede { display: inline-flex; align-items: center; gap: 6px; }
+.rede .sw { width: 10px; height: 10px; border-radius: 3px; }
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.filtros select, .filtros input { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); }
+.filtros input { flex: 1; min-width: 180px; }
+.muted { color: var(--text-muted); }
+.legenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--text-secondary); margin: 4px 0 8px; }
+/* ---------- gráficos ---------- */
+svg text { fill: var(--text-secondary); font-size: 12px; }
+svg .val { fill: var(--text-primary); font-weight: 600; font-variant-numeric: tabular-nums; }
+svg .grade-l { stroke: var(--grid); stroke-width: 1; }
+svg .eixo { stroke: var(--axis); stroke-width: 1; }
+.dica { position: fixed; z-index: 50; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: var(--shadow); max-width: 260px; }
+.dica b { font-variant-numeric: tabular-nums; }
+.barra-linha { display: grid; grid-template-columns: minmax(120px, 34%) 1fr auto; gap: 10px; align-items: center; margin: 7px 0; font-size: 13px; }
+.barra-linha .trilho { height: 12px; background: var(--seq-track); border-radius: 4px; overflow: hidden; }
+.barra-linha .ench { height: 100%; background: var(--seq); border-radius: 0 4px 4px 0; }
+.barra-linha .v { font-variant-numeric: tabular-nums; color: var(--text-primary); font-weight: 600; }
+/* ---------- detalhe ---------- */
+#detalhe { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: flex; justify-content: flex-end; }
+#detalhe .folha { width: min(860px, 100%); height: 100%; overflow: auto; background: var(--bg); padding: 22px; box-shadow: -8px 0 30px rgba(0,0,0,.25); }
+.det-topo { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.det-topo h2 { margin: 0; font-size: 20px; }
+.det-topo .fechar { margin-left: auto; }
+.midia { display: grid; grid-template-columns: 300px 1fr; gap: 18px; }
+@media (max-width: 760px) { .midia { grid-template-columns: 1fr; } }
+.player { aspect-ratio: 9/16; width: 100%; max-width: 300px; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--border); }
+.player iframe { width: 100%; height: 100%; border: 0; }
+.prancha { width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 14px; }
+.kv dt { color: var(--text-secondary); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.links a { text-decoration: none; }
+footer { max-width: 1200px; margin: 10px auto 30px; padding: 0 20px; color: var(--text-muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="acesso">
+  <form class="cartao-acesso" id="form-acesso" autocomplete="off">
+    <h1>Fé em Quadros</h1>
+    <p>Painel privado da esteira. Digite a senha para abrir.</p>
+    <label class="campo"><span>Senha</span><input type="password" id="senha" autocomplete="current-password" required autofocus></label>
+    <label class="lembrar"><input type="checkbox" id="lembrar"> Lembrar neste aparelho</label>
+    <button class="botao" id="bt-entrar" type="submit">Abrir painel</button>
+    <div class="erro" id="erro-acesso" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" class="oculto">
+  <header class="topo"><div class="topo-in">
+    <div class="marca">Fé em Quadros <small id="gerado"></small></div>
+    <nav class="abas" role="tablist">
+      <button role="tab" data-aba="geral" aria-selected="true">Visão geral</button>
+      <button role="tab" data-aba="episodios">Episódios</button>
+      <button role="tab" data-aba="desempenho">Desempenho</button>
+      <button role="tab" data-aba="agenda">Agenda</button>
+      <button role="tab" data-aba="ocorrencias">Ocorrências</button>
+    </nav>
+    <button class="icone-bt" id="bt-tema" title="Alternar tema claro/escuro">◐</button>
+    <button class="icone-bt" id="bt-sair" title="Sair e esquecer a senha neste aparelho">Sair</button>
+  </div></header>
+  <main>
+    <section class="painel" data-painel="geral"></section>
+    <section class="painel oculto" data-painel="episodios"></section>
+    <section class="painel oculto" data-painel="desempenho"></section>
+    <section class="painel oculto" data-painel="agenda"></section>
+    <section class="painel oculto" data-painel="ocorrencias"></section>
+  </main>
+  <footer id="rodape"></footer>
+</div>
+<div id="detalhe" class="oculto"><div class="folha" id="folha"></div></div>
+<div class="dica oculto" id="dica"></div>
+
+<script>
+'use strict';
+const REDES = ['youtube', 'instagram', 'facebook', 'threads', 'tiktok'];
+const NOME_REDE = { youtube: 'YouTube', instagram: 'Instagram', facebook: 'Facebook', threads: 'Threads', tiktok: 'TikTok' };
+const CHAVE_LOCAL = 'feq-painel-chave';
+const nf = new Intl.NumberFormat('pt-BR');
+const fmtN = (v) => (v == null ? 'n/d' : nf.format(v));
+const fmtData = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+const fmtDia = (iso) => new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit' });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const corRede = (r) => `var(--s-${r})`;
+const $ = (s, el = document) => el.querySelector(s);
+let D = null;
+
+// ------------------------------------------------------------ acesso (WebCrypto)
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function derivar(senha, pacote) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(pacote.sal), iterations: pacote.iteracoes, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+async function decifrar(chave, pacote) {
+  const claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(pacote.iv) }, chave, b64(pacote.dados));
+  const fluxo = new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return JSON.parse(await new Response(fluxo).text());
+}
+async function carregarPacote() {
+  const r = await fetch(`dados.json?t=${Date.now()}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('Não consegui baixar os dados do painel.');
+  return r.json();
+}
+async function iniciar() {
+  if (window.__PREVIA__) { abrir(window.__PREVIA__); return; }
+  const salva = localStorage.getItem(CHAVE_LOCAL);
+  if (salva) {
+    try {
+      const { sal, jwk } = JSON.parse(salva);
+      const pacote = await carregarPacote();
+      if (pacote.sal === sal) {
+        const chave = await crypto.subtle.importKey('jwk', jwk, { name: 'AES-GCM' }, true, ['decrypt']);
+        abrir(await decifrar(chave, pacote));
+        return;
+      }
+    } catch { localStorage.removeItem(CHAVE_LOCAL); }
+  }
+  $('#acesso').classList.remove('oculto');
+}
+$('#form-acesso').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const bt = $('#bt-entrar'); bt.disabled = true; bt.textContent = 'Abrindo…'; $('#erro-acesso').textContent = '';
+  try {
+    const pacote = await carregarPacote();
+    const chave = await derivar($('#senha').value, pacote);
+    let dados;
+    try { dados = await decifrar(chave, pacote); } catch { throw new Error('Senha incorreta.'); }
+    if ($('#lembrar').checked) localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ sal: pacote.sal, jwk: await crypto.subtle.exportKey('jwk', chave) }));
+    $('#senha').value = '';
+    abrir(dados);
+  } catch (e) { $('#erro-acesso').textContent = e.message; }
+  finally { bt.disabled = false; bt.textContent = 'Abrir painel'; }
+});
+$('#bt-sair').addEventListener('click', () => { localStorage.removeItem(CHAVE_LOCAL); location.reload(); });
+$('#bt-tema').addEventListener('click', () => {
+  const escuro = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.dataset.theme = escuro ? 'light' : 'dark';
+  localStorage.setItem('feq-tema', document.documentElement.dataset.theme);
+});
+if (localStorage.getItem('feq-tema')) document.documentElement.dataset.theme = localStorage.getItem('feq-tema');
+
+// ------------------------------------------------------------ navegação
+document.querySelectorAll('nav.abas button').forEach((b) => b.addEventListener('click', () => mostrarAba(b.dataset.aba)));
+function mostrarAba(aba) {
+  document.querySelectorAll('nav.abas button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === aba)));
+  document.querySelectorAll('[data-painel]').forEach((s) => s.classList.toggle('oculto', s.dataset.painel !== aba));
+  history.replaceState(null, '', `#${aba}`);
+}
+
+// ------------------------------------------------------------ dica (tooltip)
+const dica = $('#dica');
+function mostrarDica(ev, html) { dica.innerHTML = html; dica.classList.remove('oculto'); moverDica(ev); }
+function moverDica(ev) { const x = Math.min(ev.clientX + 14, innerWidth - dica.offsetWidth - 8); const y = Math.min(ev.clientY + 14, innerHeight - dica.offsetHeight - 8); dica.style.left = `${x}px`; dica.style.top = `${y}px`; }
+function esconderDica() { dica.classList.add('oculto'); }
+
+// ------------------------------------------------------------ utilitários de dados
+const ultimaMetrica = (ep, rede) => ep.metricas?.ultima?.[rede] ?? null;
+function statusChip(st) {
+  const nomes = D.status_nomes ?? {};
+  const tipo = { publicado: 'good', aguardando_validacao: 'warning', em_correcao: 'serious', falha_publicacao: 'critical', agendado: 'info', aprovado: 'info' }[st] ?? '';
+  const ic = { publicado: '✓', aguardando_validacao: '!', em_correcao: '↻', falha_publicacao: '✕', agendado: '◷', aprovado: '✓' }[st] ?? '·';
+  return `<span class="chip ${tipo}"><span class="bol"></span>${ic} ${esc(nomes[st] ?? st)}</span>`;
+}
+const tagRede = (r) => `<span class="rede"><span class="sw" style="background:${corRede(r)}"></span>${NOME_REDE[r] ?? r}</span>`;
+function somaPorRede(campo) {
+  const s = {};
+  for (const r of REDES) {
+    let total = null, n = 0;
+    for (const ep of D.episodios) { const m = ultimaMetrica(ep, r); if (m && !m.indisponivel && m[campo] != null) { total = (total ?? 0) + m[campo]; n++; } }
+    s[r] = { total, n };
+  }
+  return s;
+}
+
+// ------------------------------------------------------------ gráficos (SVG à mão)
+function barrasRedes(soma, titulo) {
+  const itens = REDES.map((r) => ({ r, v: soma[r].total }));
+  if (itens.every((i) => i.v == null)) return '<p class="muted">Ainda sem medições. Os números aparecem algumas horas depois das primeiras publicações.</p>';
+  const max = Math.max(1, ...itens.map((i) => i.v ?? 0));
+  const L = 520, A = 220, m = { t: 22, r: 10, b: 34, l: 10 };
+  const larg = (L - m.l - m.r) / itens.length;
+  let svg = `<svg viewBox="0 0 ${L} ${A}" width="100%" role="img" aria-label="${esc(titulo)}">`;
+  svg += `<line class="eixo" x1="${m.l}" x2="${L - m.r}" y1="${A - m.b}" y2="${A - m.b}"/>`;
+  itens.forEach((it, i) => {
+    const x = m.l + i * larg + larg * 0.22, w = larg * 0.56;
+    const h = it.v ? ((A - m.t - m.b) * it.v) / max : 0;
+    const y = A - m.b - h;
+    if (it.v != null) svg += `<path d="M${x},${A - m.b} V${y + 4} Q${x},${y} ${x + 4},${y} H${x + w - 4} Q${x + w},${y} ${x + w},${y + 4} V${A - m.b} Z" fill="${corRede(it.r)}" data-dica="${esc(`<b>${NOME_REDE[it.r]}</b><br>${fmtN(it.v)} (${soma[it.r].n} vídeo(s))`)}"/>`;
+    svg += `<text class="val" x="${x + w / 2}" y="${(it.v != null ? y : A - m.b) - 6}" text-anchor="middle">${it.v != null ? fmtN(it.v) : 'n/d'}</text>`;
+    svg += `<text x="${x + w / 2}" y="${A - m.b + 18}" text-anchor="middle">${NOME_REDE[it.r]}</text>`;
+  });
+  return svg + '</svg>';
+}
+function ligarDicas(raiz) {
+  raiz.querySelectorAll('[data-dica]').forEach((el) => {
+    el.addEventListener('mousemove', (ev) => mostrarDica(ev, el.dataset.dica));
+    el.addEventListener('mouseleave', esconderDica);
+  });
+}
+// Crescimento de visualizações por rede ao longo das horas desde a publicação (escala log).
+function graficoCrescimento(ep) {
+  const series = Object.entries(ep.metricas?.serie ?? {}).map(([r, pts]) => ({ r, pts: pts.filter((p) => p.h != null && p.views != null && p.h > 0) })).filter((s) => s.pts.length);
+  if (!series.length) return '<p class="muted">Ainda sem medições de visualizações (são coletadas 1 h, 6 h, 24 h, 48 h, 7 dias e 30 dias depois da publicação).</p>';
+  const L = 640, A = 260, m = { t: 16, r: 90, b: 30, l: 56 };
+  const hMax = Math.max(48, ...series.flatMap((s) => s.pts.map((p) => p.h)));
+  const vMax = Math.max(1, ...series.flatMap((s) => s.pts.map((p) => p.views)));
+  const xs = (h) => m.l + ((Math.log10(Math.max(h, 0.5)) - Math.log10(0.5)) / (Math.log10(hMax) - Math.log10(0.5))) * (L - m.l - m.r);
+  const ys = (v) => A - m.b - (v / vMax) * (A - m.t - m.b);
+  let svg = `<svg viewBox="0 0 ${L} ${A}" width="100%" role="img" aria-label="Visualizações ao longo do tempo">`;
+  for (let i = 0; i <= 4; i++) { const v = (vMax * i) / 4, y = ys(v); svg += `<line class="grade-l" x1="${m.l}" x2="${L - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end">${fmtN(Math.round(v))}</text>`; }
+  for (const [h, rot] of [[1, '1 h'], [6, '6 h'], [24, '24 h'], [48, '48 h'], [168, '7 d'], [720, '30 d']]) if (h <= hMax * 1.01) svg += `<text x="${xs(h)}" y="${A - 10}" text-anchor="middle">${rot}</text>`;
+  const fins = [];
+  for (const s of series) {
+    const d = s.pts.map((p, i) => `${i ? 'L' : 'M'}${xs(p.h).toFixed(1)},${ys(p.views).toFixed(1)}`).join(' ');
+    svg += `<path d="${d}" fill="none" stroke="${corRede(s.r)}" stroke-width="2" stroke-linejoin="round"/>`;
+    for (const p of s.pts) svg += `<circle cx="${xs(p.h)}" cy="${ys(p.views)}" r="4" fill="${corRede(s.r)}" stroke="var(--surface-1)" stroke-width="2"/><circle cx="${xs(p.h)}" cy="${ys(p.views)}" r="12" fill="transparent" data-dica="${esc(`<b>${NOME_REDE[s.r]}</b> · ${p.h.toFixed(0)} h<br>${fmtN(p.views)} visualizações${p.likes != null ? `<br>${fmtN(p.likes)} curtidas` : ''}`)}"/>`;
+    const u = s.pts[s.pts.length - 1];
+    fins.push({ r: s.r, y: ys(u.views), x: xs(u.h) });
+  }
+  fins.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < fins.length; i++) if (fins[i].y - fins[i - 1].y < 15) fins[i].y = fins[i - 1].y + 15;
+  for (const f of fins) svg += `<text class="val" x="${f.x + 8}" y="${f.y + 4}">${NOME_REDE[f.r]}</text>`;
+  return svg + '</svg>';
+}
+function barrasHorizontais(itens, fmt = fmtN) {
+  const max = Math.max(1, ...itens.map((i) => i.v ?? 0));
+  return itens.map((i) => `<div class="barra-linha" ${i.dica ? `data-dica="${esc(i.dica)}"` : ''}><span>${i.rotulo}</span><div class="trilho"><div class="ench" style="width:${i.v ? Math.max(1.5, (100 * i.v) / max) : 0}%;${i.cor ? `background:${i.cor}` : ''}"></div></div><span class="v">${i.texto ?? fmt(i.v)}</span></div>`).join('');
+}
+
+// ------------------------------------------------------------ abas
+function renderGeral() {
+  const c = D.contagem, el = $('[data-painel=geral]');
+  const custo = D.episodios.reduce((s, e) => s + (e.custo ?? 0), 0);
+  const prox = D.agenda[0];
+  const vis = somaPorRede('views'), curt = somaPorRede('likes');
+  const fases = {};
+  for (const e of D.episodios) { const f = (fases[e.fase] ??= { nome: e.fase_nome, total: 0, pub: 0, prontos: 0 }); f.total++; if (e.status === 'publicado') f.pub++; else if (['aprovado', 'agendado'].includes(e.status)) f.prontos++; }
+  el.innerHTML = `
+    <div class="tiles">
+      <div class="tile"><div class="rot">Publicados</div><div class="num">${fmtN(c.publicados)}</div><div class="det">de ${fmtN(c.total)} episódios</div></div>
+      <div class="tile"><div class="rot">Prontos / agendados</div><div class="num">${fmtN(c.estoque)}</div><div class="det">estoque à frente</div></div>
+      <div class="tile"><div class="rot">Pendentes</div><div class="num">${fmtN(c.pendentes)}</div><div class="det">ainda sem roteiro</div></div>
+      <div class="tile"><div class="rot">Próxima publicação</div><div class="num" style="font-size:20px">${prox ? fmtData(prox.quando) : '—'}</div><div class="det">${prox ? `${esc(prox.ordem)}. ${esc(prox.titulo)} · ${NOME_REDE[prox.rede]}` : 'nada agendado'}</div></div>
+      <div class="tile"><div class="rot">Custo (equivalente)</div><div class="num">US$ ${custo.toFixed(2)}</div><div class="det">roteiro + revisão (Claude)</div></div>
+    </div>
+    <div class="grade">
+      <div class="caixa c6"><h2>⚠️ Precisa de você</h2><p class="sub">Ações que só você pode fazer.</p>
+        ${D.atencao.length ? `<ul class="lista-atencao">${D.atencao.map((a) => `<li><span class="ic">${{ validar: '👀', correcao: '🛠️', falha: '❌', youtube_data: '📅', tiktok: '📱' }[a.tipo] ?? '•'}</span><span><b>${esc(a.rotulo)}</b>: ${esc(a.texto)}</span></li>`).join('')}</ul>` : '<p class="ok-vazio">✓ Nada no momento.</p>'}
+      </div>
+      <div class="caixa c6"><h2>Próximas publicações</h2><p class="sub">Horário de Brasília.</p>
+        ${D.agenda.length ? `<table><tbody>${D.agenda.slice(0, 8).map((a) => `<tr><td>${fmtData(a.quando)}</td><td>${tagRede(a.rede)}</td><td>${esc(a.ordem)}. ${esc(a.titulo)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nada agendado.</p>'}
+      </div>
+      <div class="caixa c6"><h2>Visualizações por rede</h2><p class="sub">Soma da última medição de cada vídeo. n/d = a rede ou a permissão atual não fornece o número.</p>${barrasRedes(vis, 'Visualizações por rede')}</div>
+      <div class="caixa c6"><h2>Curtidas por rede</h2><p class="sub">Soma da última medição de cada vídeo.</p>${barrasRedes(curt, 'Curtidas por rede')}</div>
+      <div class="caixa c12"><h2>Progresso por fase da Bíblia</h2><p class="sub">Publicados sobre o total de cada fase (na barra); prontos/agendados no texto.</p>
+        ${barrasHorizontais(Object.entries(fases).map(([n, f]) => ({ rotulo: `${n}. ${esc(f.nome)}`, v: f.pub || 0, texto: `${f.pub}/${f.total}${f.prontos ? ` · ${f.prontos} pronto(s)` : ''}`, dica: `<b>${esc(f.nome)}</b><br>${f.pub} publicados de ${f.total}<br>${f.prontos} prontos/agendados` })))}
+      </div>
+    </div>`;
+  // a barra de fase deve ser proporcional ao total da fase, não ao maior valor
+  el.querySelectorAll('.caixa.c12 .barra-linha').forEach((linha, i) => {
+    const f = Object.values(fases)[i];
+    linha.querySelector('.ench').style.width = `${f.total ? (100 * f.pub) / f.total : 0}%`;
+  });
+  ligarDicas(el);
+}
+
+let filtro = { status: '', fase: '', busca: '' };
+function renderEpisodios() {
+  const el = $('[data-painel=episodios]');
+  const statusPresentes = [...new Set(D.episodios.map((e) => e.status))];
+  const fases = [...new Map(D.episodios.map((e) => [e.fase, e.fase_nome])).entries()];
+  el.innerHTML = `<div class="caixa"><h2>Episódios</h2><p class="sub">Clique num episódio para ver vídeo, publicações, métricas e qualidade.</p>
+    <div class="filtros">
+      <select id="f-status"><option value="">Todos os status</option>${statusPresentes.map((s) => `<option value="${s}">${esc(D.status_nomes[s] ?? s)}</option>`).join('')}</select>
+      <select id="f-fase"><option value="">Todas as fases</option>${fases.map(([n, nome]) => `<option value="${n}">${n}. ${esc(nome)}</option>`).join('')}</select>
+      <input id="f-busca" type="search" placeholder="Buscar título ou referência…">
+    </div>
+    <div class="rolagem"><table><thead><tr><th class="n">#</th><th>Episódio</th><th>Status</th>${REDES.slice(0, 4).map((r) => `<th class="n">${NOME_REDE[r]}</th>`).join('')}<th class="n">Nota bíblica</th><th class="n">Voz entendida</th></tr></thead><tbody id="tb-eps"></tbody></table></div></div>`;
+  $('#f-status').value = filtro.status; $('#f-fase').value = filtro.fase; $('#f-busca').value = filtro.busca;
+  const desenhar = () => {
+    const q = filtro.busca.toLowerCase();
+    const lista = D.episodios.filter((e) => (!filtro.status || e.status === filtro.status) && (!filtro.fase || String(e.fase) === filtro.fase) && (!q || `${e.titulo} ${e.referencia}`.toLowerCase().includes(q)));
+    $('#tb-eps').innerHTML = lista.map((e) => {
+      const cel = (r) => { const m = ultimaMetrica(e, r); if (!m) return '<span class="muted">—</span>'; if (m.indisponivel) return '<span class="muted" title="' + esc(m.indisponivel) + '">n/d</span>'; return m.views != null ? fmtN(m.views) : (m.likes != null ? `${fmtN(m.likes)} ♥` : 'n/d'); };
+      return `<tr class="${e.versao_video ? 'clicavel' : ''}" data-id="${e.id}"><td class="n">${e.ordem}</td><td><b>${esc(e.titulo)}</b><br><span class="muted">${esc(e.referencia)}</span></td><td>${statusChip(e.status)}</td>${REDES.slice(0, 4).map((r) => `<td class="n">${cel(r)}</td>`).join('')}<td class="n">${e.revisao?.nota ?? '—'}</td><td class="n">${e.qa?.cobertura != null ? `${Math.round(e.qa.cobertura * 100)}%` : '—'}</td></tr>`;
+    }).join('') || '<tr><td colspan="9" class="muted">Nenhum episódio com esses filtros.</td></tr>';
+    $('#tb-eps').querySelectorAll('tr.clicavel').forEach((tr) => tr.addEventListener('click', () => abrirDetalhe(tr.dataset.id)));
+  };
+  $('#f-status').onchange = (ev) => { filtro.status = ev.target.value; desenhar(); };
+  $('#f-fase').onchange = (ev) => { filtro.fase = ev.target.value; desenhar(); };
+  $('#f-busca').oninput = (ev) => { filtro.busca = ev.target.value; desenhar(); };
+  desenhar();
+}
+
+function renderDesempenho() {
+  const el = $('[data-painel=desempenho]');
+  // visualizações perto de 48 h por horário de publicação (o mesmo critério que a esteira usa para aprender)
+  const porHorario = {}, porFase = {};
+  for (const e of D.episodios) for (const [r, pts] of Object.entries(e.metricas?.serie ?? {})) {
+    const p = e.publicacoes?.[r]; if (!p) continue;
+    const cand = pts.filter((x) => x.views != null && x.h != null && Math.abs(x.h - 48) <= 24);
+    if (cand.length) { const melhor = cand.reduce((a, b) => (Math.abs(b.h - 48) < Math.abs(a.h - 48) ? b : a)); (porHorario[r] ??= {})[`${p.tipo_dia === 'fim_de_semana' ? 'Fim de semana' : 'Dia útil'} ${p.horario}`] ??= []; porHorario[r][`${p.tipo_dia === 'fim_de_semana' ? 'Fim de semana' : 'Dia útil'} ${p.horario}`].push(melhor.views); }
+    const ult = pts[pts.length - 1]; if (ult?.views != null) ((porFase[r] ??= {})[`${e.fase}. ${e.fase_nome}`] ??= []).push(ult.views);
+  }
+  const media = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+  const bloco = (dados, sub) => Object.keys(dados).length ? REDES.filter((r) => dados[r]).map((r) => `<h3 style="font-size:14px;margin:14px 0 4px">${tagRede(r)}</h3>${barrasHorizontais(Object.entries(dados[r]).map(([k, l]) => ({ rotulo: esc(k), v: Math.round(media(l)), texto: `${fmtN(Math.round(media(l)))} (n=${l.length})`, cor: corRede(r), dica: `<b>${NOME_REDE[r]} · ${esc(k)}</b><br>média ${fmtN(Math.round(media(l)))} visualizações<br>${l.length} vídeo(s)` })).sort((a, b) => b.v - a.v))}`).join('') : `<p class="muted">${sub}</p>`;
+  const hor = D.config.horarios ?? {};
+  el.innerHTML = `<div class="grade">
+    <div class="caixa c6"><h2>Visualizações por horário de publicação</h2><p class="sub">Média perto de 48 h depois de publicar. É o critério que a esteira usa para escolher os melhores horários (após 3 publicações por horário).</p>${bloco(porHorario, 'Ainda sem dados suficientes: aparecem cerca de 2 dias depois das primeiras publicações.')}</div>
+    <div class="caixa c6"><h2>Visualizações por fase</h2><p class="sub">Média da última medição dos vídeos de cada fase.</p>${bloco(porFase, 'Ainda sem dados.')}</div>
+    <div class="caixa c12"><h2>Horários candidatos em teste</h2><p class="sub">Hipóteses iniciais por rede (o primeiro de cada lista é o principal). A esteira reveza entre eles para medir.</p>
+      <table><thead><tr><th>Rede</th><th>Dias úteis</th><th>Fim de semana</th></tr></thead><tbody>${Object.entries(hor).map(([r, h]) => `<tr><td>${tagRede(r)}</td><td>${(h.dias_uteis ?? []).join(' · ')}</td><td>${(h.fim_de_semana ?? []).join(' · ')}</td></tr>`).join('')}</tbody></table></div>
+  </div>`;
+  ligarDicas(el);
+}
+
+function renderAgenda() {
+  const el = $('[data-painel=agenda]');
+  const dias = {};
+  for (const a of D.agenda) (dias[fmtDia(a.quando)] ??= []).push(a);
+  el.innerHTML = `<div class="caixa"><h2>Agenda</h2><p class="sub">Tudo o que está marcado, por dia (horário de Brasília). YouTube: agendado no próprio YouTube; demais redes: a nuvem publica na hora (pode atrasar alguns minutos). TikTok chega como rascunho no app.</p>
+    ${Object.keys(dias).length ? Object.entries(dias).map(([dia, l]) => `<h3 style="font-size:14px;margin:16px 0 6px;text-transform:capitalize">${dia}</h3><table><tbody>${l.map((a) => `<tr><td style="width:70px">${new Date(a.quando).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' })}</td><td style="width:130px">${tagRede(a.rede)}</td><td>${esc(a.ordem)}. ${esc(a.titulo)}</td><td class="muted">${esc(a.como)}</td></tr>`).join('')}</tbody></table>`).join('') : '<p class="muted">Nada agendado.</p>'}</div>`;
+}
+
+function renderOcorrencias() {
+  const el = $('[data-painel=ocorrencias]');
+  el.innerHTML = `<div class="caixa"><h2>Ocorrências recentes</h2><p class="sub">Avisos e erros dos registros da esteira (senhas e tokens já vêm mascarados). Avisos com nova tentativa automática costumam se resolver sozinhos.</p>
+    ${D.ocorrencias.length ? `<div class="rolagem"><table><thead><tr><th>Quando</th><th>Nível</th><th>Origem</th><th>Mensagem</th></tr></thead><tbody>${D.ocorrencias.map((o) => `<tr><td style="white-space:nowrap">${fmtData(o.em)}</td><td>${o.nivel === 'ERRO' ? '<span class="chip critical"><span class="bol"></span>✕ Erro</span>' : '<span class="chip warning"><span class="bol"></span>! Aviso</span>'}</td><td class="muted">${esc(o.origem)}</td><td>${esc(o.texto)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="ok-vazio">✓ Nenhum aviso ou erro recente.</p>'}</div>`;
+}
+
+// ------------------------------------------------------------ detalhe do episódio
+function abrirDetalhe(id) {
+  const e = D.episodios.find((x) => x.id === id); if (!e) return;
+  history.replaceState(null, '', `#ep=${encodeURIComponent(id)}`);
+  const pubs = e.publicacoes ?? {};
+  const midia = e.youtube_id && e.youtube_publico
+    ? `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(e.youtube_id)}" title="Vídeo no YouTube" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
+    : e.prancha ? `<img class="prancha" src="${e.prancha}" alt="Prancha com um quadro de cada cena">` : '<p class="muted">Sem prévia disponível.</p>';
+  const linhasPub = REDES.filter((r) => pubs[r]).map((r) => { const p = pubs[r]; const m = ultimaMetrica(e, r);
+    const met = !m ? '<span class="muted">—</span>' : m.indisponivel ? `<span class="muted" title="${esc(m.indisponivel)}">n/d</span>` : `${fmtN(m.views)} vis · ${fmtN(m.likes)} ♥ · ${fmtN(m.comments)} 💬`;
+    return `<tr><td>${tagRede(r)}</td><td>${esc(p.status.replace(/_/g, ' '))}</td><td>${fmtData(p.quando)}<br><span class="muted">${esc(p.criterio ?? '')}</span></td><td>${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener">abrir ↗</a>` : '—'}</td><td class="n">${met}</td></tr>`; }).join('');
+  $('#folha').innerHTML = `
+    <div class="det-topo"><div><div class="muted">Episódio ${e.ordem} · Fase ${e.fase}. ${esc(e.fase_nome)}</div><h2>${esc(e.titulo)}</h2><div class="muted">${esc(e.referencia)} · ${esc(D.config.traducao ?? '')}</div></div><button class="botao sec fechar" id="bt-fechar">Fechar ✕</button></div>
+    <div class="midia">
+      <div>${midia}</div>
+      <div>
+        <div style="margin-bottom:10px">${statusChip(e.status)}</div>
+        ${e.resumo ? `<p>${esc(e.resumo)}</p>` : ''}
+        <dl class="kv">
+          <dt>Duração</dt><dd>${e.duracao != null ? `${e.duracao.toFixed(2)} s` : '—'}</dd>
+          <dt>Fidelidade bíblica</dt><dd>${e.revisao?.nota != null ? `${e.revisao.nota}/10` : '—'}${e.revisao?.problemas ? ` · ${e.revisao.problemas} observação(ões)` : ''}</dd>
+          <dt>Voz entendida (transcrição)</dt><dd>${e.qa?.cobertura != null ? `${Math.round(e.qa.cobertura * 100)}%` : '—'}</dd>
+          <dt>Legenda × fala</dt><dd>${e.qa?.sinc_mediana != null ? `${e.qa.sinc_mediana.toFixed(2)} s (mediana) · ${e.qa.sinc_p90?.toFixed(2)} s (p90)` : '—'}</dd>
+          <dt>Volume</dt><dd>${e.qa?.lufs != null ? `${e.qa.lufs} LUFS` : '—'}</dd>
+          <dt>Versões</dt><dd>roteiro v${e.versao_roteiro ?? 0} · vídeo v${e.versao_video ?? 0}</dd>
+          <dt>Custo</dt><dd>US$ ${(e.custo ?? 0).toFixed(2)} (equivalente)</dd>
+          <dt>Produzido em</dt><dd>${fmtData(e.data_producao)}</dd>
+        </dl>
+        ${e.ultimo_erro ? `<p style="color:var(--critical)">Último erro: ${esc(e.ultimo_erro)}</p>` : ''}
+        <div class="links">${e.release ? `<a class="botao sec" href="${esc(e.release)}" target="_blank" rel="noopener">Arquivos no GitHub ↗</a>` : ''}${REDES.filter((r) => pubs[r]?.url).map((r) => `<a class="botao sec" href="${esc(pubs[r].url)}" target="_blank" rel="noopener">${NOME_REDE[r]} ↗</a>`).join('')}</div>
+      </div>
+    </div>
+    <div class="caixa" style="margin-top:18px"><h2>Publicações</h2><p class="sub">Status, horário e última medição em cada rede.</p>${linhasPub ? `<table><thead><tr><th>Rede</th><th>Status</th><th>Quando</th><th>Link</th><th class="n">Última medição</th></tr></thead><tbody>${linhasPub}</tbody></table>` : '<p class="muted">Ainda não agendado.</p>'}</div>
+    <div class="caixa" style="margin-top:18px"><h2>Visualizações ao longo do tempo</h2><p class="sub">Horas desde a publicação (escala logarítmica).</p>
+      <div class="legenda">${Object.keys(e.metricas?.serie ?? {}).map((r) => tagRede(r)).join('')}</div>${graficoCrescimento(e)}</div>
+    ${e.revisao?.comentario ? `<div class="caixa" style="margin-top:18px"><h2>Parecer do revisor bíblico</h2><p>${esc(e.revisao.comentario)}</p></div>` : ''}`;
+  $('#detalhe').classList.remove('oculto');
+  $('#bt-fechar').onclick = fecharDetalhe;
+  ligarDicas($('#folha'));
+}
+function fecharDetalhe() { $('#detalhe').classList.add('oculto'); $('#folha').innerHTML = ''; esconderDica(); }
+$('#detalhe').addEventListener('click', (ev) => { if (ev.target.id === 'detalhe') fecharDetalhe(); });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharDetalhe(); });
+
+// ------------------------------------------------------------ abrir
+function abrir(dados) {
+  D = dados;
+  $('#acesso').classList.add('oculto');
+  $('#app').classList.remove('oculto');
+  $('#gerado').textContent = `Atualizado em ${fmtData(D.gerado_em)} · produção ${D.config.producao_em_massa ? 'ligada' : 'pausada'} · publicação ${D.config.publicacao_automatica ? 'ligada' : 'pausada'}`;
+  $('#rodape').textContent = `Voz: ${D.config.voz ?? '—'} · ${D.config.episodios_por_dia ?? 1} episódio(s) por dia · dados criptografados (AES-256-GCM); a senha nunca sai deste aparelho.`;
+  renderGeral(); renderEpisodios(); renderDesempenho(); renderAgenda(); renderOcorrencias();
+  const aba = location.hash.slice(1);
+  if (['geral', 'episodios', 'desempenho', 'agenda', 'ocorrencias'].includes(aba)) mostrarAba(aba);
+  if (aba.startsWith('ep=')) { mostrarAba('episodios'); abrirDetalhe(decodeURIComponent(aba.slice(3))); }
+}
+iniciar();
+</script>
+</body>
+</html>

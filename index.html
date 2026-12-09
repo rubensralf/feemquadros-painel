@@ -372,15 +372,16 @@ function renderEpisodios() {
       <select id="f-fase"><option value="">Todas as fases</option>${fases.map(([n, nome]) => `<option value="${n}">${n}. ${esc(nome)}</option>`).join('')}</select>
       <input id="f-busca" type="search" placeholder="Buscar título ou referência…">
     </div>
-    <div class="rolagem"><table><thead><tr><th class="n">#</th><th>Episódio</th><th>Status</th>${REDES.slice(0, 4).map((r) => `<th class="n">${NOME_REDE[r]}</th>`).join('')}<th class="n">Nota bíblica</th><th class="n">Voz entendida</th></tr></thead><tbody id="tb-eps"></tbody></table></div></div>`;
+    <div class="rolagem"><table><thead><tr><th class="n">#</th><th>Episódio</th><th>Status</th>${REDES.map((r) => `<th class="n"${r === 'tiktok' ? ' title="O TikTok chega como rascunho no app; a API autorizada não lê visualizações, então aqui aparece a situação do envio."' : ''}>${NOME_REDE[r]}</th>`).join('')}<th class="n">Nota bíblica</th><th class="n">Voz entendida</th></tr></thead><tbody id="tb-eps"></tbody></table></div></div>`;
   $('#f-status').value = filtro.status; $('#f-fase').value = filtro.fase; $('#f-busca').value = filtro.busca;
   const desenhar = () => {
     const q = filtro.busca.toLowerCase();
     const lista = D.episodios.filter((e) => (!filtro.status || e.status === filtro.status) && (!filtro.fase || String(e.fase) === filtro.fase) && (!q || `${e.titulo} ${e.referencia}`.toLowerCase().includes(q)));
     $('#tb-eps').innerHTML = lista.map((e) => {
+      const celTiktok = (e) => { const p = e.publicacoes?.tiktok; if (!p) return '<span class="muted">—</span>'; const t = { agendado: ['agendado', 'Envio do rascunho marcado para ' + (p.quando ? new Date(p.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '?')], rascunho_enviado: ['📱 no app', 'Rascunho na caixa de entrada do app do TikTok: publique por lá.'], pacote_manual: ['📱 manual', 'O rascunho automático falhou: publique pelo app com o video.mp4 da release.'], publicado: ['publicado', 'Publicado.'], falha: ['❌ falhou', p.ultimo_erro ?? 'Falha no envio.'] }[p.status] ?? [p.status, p.status]; return `<span class="muted" title="${esc(t[1])}">${t[0]}</span>`; };
       const cel = (r) => { const m = ultimaMetrica(e, r); if (!m) return '<span class="muted">—</span>'; if (m.indisponivel) return '<span class="muted" title="' + esc(m.indisponivel) + '">n/d</span>'; return m.views != null ? fmtN(m.views) : (m.likes != null ? `${fmtN(m.likes)} ♥` : 'n/d'); };
-      return `<tr class="${e.versao_video ? 'clicavel' : ''}" data-id="${e.id}"><td class="n">${e.ordem}</td><td><b>${esc(e.titulo)}</b><br><span class="muted">${esc(e.referencia)}</span></td><td>${statusChip(e.status)}</td>${REDES.slice(0, 4).map((r) => `<td class="n">${cel(r)}</td>`).join('')}<td class="n">${e.revisao?.nota ?? '—'}</td><td class="n">${e.qa?.cobertura != null ? `${Math.round(e.qa.cobertura * 100)}%` : '—'}</td></tr>`;
-    }).join('') || '<tr><td colspan="9" class="muted">Nenhum episódio com esses filtros.</td></tr>';
+      return `<tr class="${e.versao_video ? 'clicavel' : ''}" data-id="${e.id}"><td class="n">${e.ordem}</td><td><b>${esc(e.titulo)}</b><br><span class="muted">${esc(e.referencia)}</span></td><td>${statusChip(e.status)}</td>${REDES.map((r) => `<td class="n">${r === 'tiktok' ? celTiktok(e) : cel(r)}</td>`).join('')}<td class="n">${e.revisao?.nota ?? '—'}</td><td class="n">${e.qa?.cobertura != null ? `${Math.round(e.qa.cobertura * 100)}%` : '—'}</td></tr>`;
+    }).join('') || '<tr><td colspan="10" class="muted">Nenhum episódio com esses filtros.</td></tr>';
     $('#tb-eps').querySelectorAll('tr.clicavel').forEach((tr) => tr.addEventListener('click', () => abrirDetalhe(tr.dataset.id)));
   };
   $('#f-status').onchange = (ev) => { filtro.status = ev.target.value; desenhar(); };

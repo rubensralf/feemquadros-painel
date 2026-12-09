@@ -72,6 +72,13 @@ section.painel { display: grid; gap: 18px; }
 .grade { display: grid; gap: 18px; grid-template-columns: repeat(12, 1fr); }
 .c12 { grid-column: span 12; } .c8 { grid-column: span 8; } .c6 { grid-column: span 6; } .c4 { grid-column: span 4; }
 @media (max-width: 900px) { .c8, .c6, .c4 { grid-column: span 12; } }
+.textos-abas { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.textos-abas button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-primary); border-radius: 999px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+.textos-abas button[aria-selected="true"] { border-color: var(--text-primary); font-weight: 650; }
+.texto-rede { white-space: pre-wrap; word-break: break-word; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin: 6px 0 8px; font-size: 14px; line-height: 1.5; max-height: 320px; overflow: auto; }
+.texto-acoes { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.texto-rotulo { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); margin-top: 10px; }
+.aviso-tiktok { background: var(--surface-2); border-left: 3px solid var(--s-tiktok); padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-top: 10px; }
 .caixa { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
 .caixa h2 { font-size: 16px; margin: 0 0 4px; }
 .caixa .sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 14px; }
@@ -342,7 +349,7 @@ function renderGeral() {
     </div>
     <div class="grade">
       <div class="caixa c6"><h2>⚠️ Precisa de você</h2><p class="sub">Ações que só você pode fazer.</p>
-        ${D.atencao.length ? `<ul class="lista-atencao">${D.atencao.map((a) => `<li><span class="ic">${{ validar: '👀', correcao: '🛠️', falha: '❌', youtube_data: '📅', tiktok: '📱' }[a.tipo] ?? '•'}</span><span><b>${esc(a.rotulo)}</b>: ${esc(a.texto)}</span></li>`).join('')}</ul>` : '<p class="ok-vazio">✓ Nada no momento.</p>'}
+        ${D.atencao.length ? `<ul class="lista-atencao">${D.atencao.map((a) => `<li><span class="ic">${{ validar: '👀', correcao: '🛠️', falha: '❌', youtube_data: '📅', tiktok: '📱' }[a.tipo] ?? '•'}</span><span><b>${esc(a.rotulo)}</b>: ${esc(a.texto)}${a.tipo === 'tiktok' && D.episodios.find((x) => x.id === a.id)?.textos?.tiktok ? `<br><button class="botao" style="margin-top:6px;padding:7px 12px" data-copiar-tiktok="${esc(a.id)}">Copiar texto do TikTok</button> <button class="botao sec" style="margin-top:6px;padding:7px 12px" data-ver-textos="${esc(a.id)}">Ver textos</button>` : ''}</span></li>`).join('')}</ul>` : '<p class="ok-vazio">✓ Nada no momento.</p>'}
       </div>
       <div class="caixa c6"><h2>Próximas publicações</h2><p class="sub">Horário de Brasília.</p>
         ${D.agenda.length ? `<table><tbody>${D.agenda.slice(0, 8).map((a) => `<tr><td>${fmtData(a.quando)}</td><td>${tagRede(a.rede)}</td><td>${esc(a.ordem)}. ${esc(a.titulo)}</td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nada agendado.</p>'}
@@ -427,7 +434,32 @@ function renderOcorrencias() {
 }
 
 // ------------------------------------------------------------ detalhe do episódio
-function abrirDetalhe(id) {
+async function copiar(texto, botao) {
+  try { await navigator.clipboard.writeText(texto); }
+  catch { const t = document.createElement('textarea'); t.value = texto; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  if (botao) { const antes = botao.textContent; botao.textContent = '✓ Copiado'; setTimeout(() => { botao.textContent = antes; }, 1800); }
+}
+const ORDEM_TEXTOS = ['tiktok', 'instagram', 'facebook', 'threads', 'youtube'];
+function caixaTextos(e) {
+  const t = e.textos; if (!t || !Object.keys(t).length) return '';
+  const redes = ORDEM_TEXTOS.filter((r) => t[r]);
+  return `<div class="caixa" style="margin-top:18px" id="cx-textos"><h2>Textos de cada rede</h2><p class="sub">O que vai (ou foi) na descrição de cada plataforma. Toque em "Copiar" e cole no app.</p>
+    <div class="textos-abas" role="tablist">${redes.map((r, i) => `<button role="tab" data-rede-texto="${r}" aria-selected="${i === 0}">${tagRede(r)}</button>`).join('')}</div>
+    <div id="texto-atual"></div></div>`;
+}
+function mostrarTexto(e, rede) {
+  const t = e.textos[rede]; const el = $('#texto-atual'); if (!t || !el) return;
+  document.querySelectorAll('[data-rede-texto]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.redeTexto === rede)));
+  const n = [...(t.texto ?? '')].length;
+  let html = '';
+  if (rede === 'youtube') html += `<div class="texto-rotulo">Título</div><div class="texto-rede">${esc(t.titulo)}</div><div class="texto-acoes"><button class="botao sec" data-copiar="titulo">Copiar título</button></div><div class="texto-rotulo">Descrição</div>`;
+  html += `<div class="texto-rede">${esc(t.texto)}</div><div class="texto-acoes"><button class="botao" data-copiar="texto">Copiar ${rede === 'youtube' ? 'descrição' : 'texto'}</button><span class="muted">${n} caracteres</span></div>`;
+  if (rede === 'youtube' && t.tags?.length) html += `<div class="texto-rotulo">Tags</div><div class="texto-rede">${esc(t.tags.join(', '))}</div>`;
+  if (t.lembrete) html += `<div class="aviso-tiktok">📱 ${esc(t.lembrete)}</div>`;
+  el.innerHTML = html;
+  el.querySelectorAll('[data-copiar]').forEach((b) => b.addEventListener('click', () => copiar(b.dataset.copiar === 'titulo' ? t.titulo : t.texto, b)));
+}
+function abrirDetalhe(id, redeTexto) {
   const e = D.episodios.find((x) => x.id === id); if (!e) return;
   history.replaceState(null, '', `#ep=${encodeURIComponent(id)}`);
   const pubs = e.publicacoes ?? {};
@@ -459,13 +491,24 @@ function abrirDetalhe(id) {
       </div>
     </div>
     <div class="caixa" style="margin-top:18px"><h2>Publicações</h2><p class="sub">Status, horário e última medição em cada rede.</p>${linhasPub ? `<table><thead><tr><th>Rede</th><th>Status</th><th>Quando</th><th>Link</th><th class="n">Última medição</th></tr></thead><tbody>${linhasPub}</tbody></table>` : '<p class="muted">Ainda não agendado.</p>'}</div>
+    ${caixaTextos(e)}
     <div class="caixa" style="margin-top:18px"><h2>Visualizações ao longo do tempo</h2><p class="sub">Horas desde a publicação (escala logarítmica).</p>
       <div class="legenda">${Object.keys(e.metricas?.serie ?? {}).map((r) => tagRede(r)).join('')}</div>${graficoCrescimento(e)}</div>
     ${e.revisao?.comentario ? `<div class="caixa" style="margin-top:18px"><h2>Parecer do revisor bíblico</h2><p>${esc(e.revisao.comentario)}</p></div>` : ''}`;
   $('#detalhe').classList.remove('oculto');
   $('#bt-fechar').onclick = fecharDetalhe;
+  if (e.textos) {
+    document.querySelectorAll('[data-rede-texto]').forEach((b) => b.addEventListener('click', () => mostrarTexto(e, b.dataset.redeTexto)));
+    const inicial = redeTexto && e.textos[redeTexto] ? redeTexto : ORDEM_TEXTOS.find((r) => e.textos[r]);
+    mostrarTexto(e, inicial);
+    if (redeTexto) setTimeout(() => $('#cx-textos')?.scrollIntoView({ block: 'start' }), 50);
+  }
   ligarDicas($('#folha'));
 }
+document.addEventListener('click', (ev) => {
+  const c = ev.target.closest('[data-copiar-tiktok]'); if (c) { const ep = D.episodios.find((x) => x.id === c.dataset.copiarTiktok); if (ep?.textos?.tiktok) copiar(ep.textos.tiktok.texto, c); return; }
+  const v = ev.target.closest('[data-ver-textos]'); if (v) abrirDetalhe(v.dataset.verTextos, 'tiktok');
+});
 function fecharDetalhe() { $('#detalhe').classList.add('oculto'); $('#folha').innerHTML = ''; esconderDica(); }
 $('#detalhe').addEventListener('click', (ev) => { if (ev.target.id === 'detalhe') fecharDetalhe(); });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') fecharDetalhe(); });

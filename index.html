@@ -589,6 +589,9 @@ function abrirDetalhe(id, redeTexto) {
     </div>
     <div class="caixa" style="margin-top:18px"><h2>Publicações</h2><p class="sub">Status, horário e última medição em cada rede.</p>${linhasPub ? `<table><thead><tr><th>Rede</th><th>Status</th><th>Quando</th><th>Link</th><th class="n">Última medição</th></tr></thead><tbody>${linhasPub}</tbody></table>` : '<p class="muted">Ainda não agendado.</p>'}</div>
     <div class="caixa" style="margin-top:18px"><h2>Interações por rede</h2><p class="sub">Última medição de cada rede.</p>${tabelaInteracoes([e])}</div>
+    ${e.capa ? `<div class="caixa" style="margin-top:18px"><h2>Capa</h2><p class="sub">Vai junto no YouTube, Facebook e Instagram. No TikTok, escolha a capa no app ao publicar o rascunho (se o app oferecer "enviar da galeria", use esta imagem).</p>
+      <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><img src="${e.capa}" alt="Capa do episódio" style="width:216px;border-radius:12px;border:1px solid var(--border)">
+      <div class="links" style="flex-direction:column;align-items:flex-start"><a class="botao" href="${e.capa}" download="capa-ep${e.ordem}.jpg">Baixar capa (prévia)</a>${e.capa_alta ? `<a class="botao sec" href="${esc(e.capa_alta)}" target="_blank" rel="noopener">Capa em alta (GitHub) ↗</a>` : ''}</div></div></div>` : ''}
     ${caixaTextos(e)}
     <div class="caixa" style="margin-top:18px"><h2>Visualizações ao longo do tempo</h2><p class="sub">Horas desde a publicação (escala logarítmica).</p>
       <div class="legenda">${Object.keys(e.metricas?.serie ?? {}).map((r) => tagRede(r)).join('')}</div>${graficoCrescimento(e)}</div>

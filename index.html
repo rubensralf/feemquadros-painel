@@ -79,6 +79,10 @@ section.painel { display: grid; gap: 18px; }
 .texto-acoes { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .texto-rotulo { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); margin-top: 10px; }
 .aviso-tiktok { background: var(--surface-2); border-left: 3px solid var(--s-tiktok); padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-top: 10px; }
+.cel-trava { cursor: help; }
+.cel-nao { color: var(--text-secondary); opacity: .55; }
+.legenda-cel { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-secondary); margin-top: 10px; }
+.filtros-linha { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 4px 0 12px; }
 .caixa { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); min-width: 0; }
 .caixa h2 { font-size: 16px; margin: 0 0 4px; }
 .caixa .sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 14px; }
@@ -156,6 +160,7 @@ footer { max-width: 1200px; margin: 10px auto 30px; padding: 0 20px; color: var(
     <nav class="abas" role="tablist">
       <button role="tab" data-aba="geral" aria-selected="true">Visão geral</button>
       <button role="tab" data-aba="episodios">Episódios</button>
+      <button role="tab" data-aba="interacoes">Interações</button>
       <button role="tab" data-aba="desempenho">Desempenho</button>
       <button role="tab" data-aba="agenda">Agenda</button>
       <button role="tab" data-aba="ocorrencias">Ocorrências</button>
@@ -166,6 +171,7 @@ footer { max-width: 1200px; margin: 10px auto 30px; padding: 0 20px; color: var(
   <main>
     <section class="painel" data-painel="geral"></section>
     <section class="painel oculto" data-painel="episodios"></section>
+    <section class="painel oculto" data-painel="interacoes"></section>
     <section class="painel oculto" data-painel="desempenho"></section>
     <section class="painel oculto" data-painel="agenda"></section>
     <section class="painel oculto" data-painel="ocorrencias"></section>
@@ -332,6 +338,97 @@ function barrasHorizontais(itens, fmt = fmtN) {
 }
 
 // ------------------------------------------------------------ abas
+// ------------------------------------------------------------ interações
+const METRICAS = [
+  ['views', 'Visualizações', 'soma'], ['alcance', 'Alcance', 'soma'], ['likes', 'Curtidas', 'soma'], ['comments', 'Comentários', 'soma'],
+  ['shares', 'Compartilhamentos', 'soma'], ['saves', 'Salvamentos', 'soma'], ['reposts', 'Republicações', 'soma'], ['quotes', 'Citações', 'soma'],
+  ['taxa', 'Taxa de interação', 'taxa'], ['tempo_medio_s', 'Tempo médio', 'media'], ['retencao_pct', 'Retenção', 'media'], ['inscritos', 'Inscritos', 'soma'],
+];
+// o que cada rede consegue fornecer (com as permissões certas); o resto não existe naquela rede
+const POSSIVEL = {
+  youtube: ['views', 'likes', 'comments', 'shares', 'taxa', 'tempo_medio_s', 'retencao_pct', 'inscritos'],
+  instagram: ['views', 'alcance', 'likes', 'comments', 'shares', 'saves', 'taxa', 'tempo_medio_s'],
+  facebook: ['views', 'alcance', 'likes', 'comments', 'shares', 'taxa', 'tempo_medio_s'],
+  threads: ['views', 'likes', 'comments', 'shares', 'reposts', 'quotes', 'taxa'],
+  tiktok: ['views', 'likes', 'comments', 'shares', 'taxa'],
+};
+const INTERACOES = ['likes', 'comments', 'shares', 'saves', 'reposts', 'quotes'];
+const taxaDe = (m) => { if (!m || !m.views) return null; const t = INTERACOES.reduce((s, k) => s + (m[k] ?? 0), 0); return t / m.views; };
+const fmtMetrica = (k, v) => v == null ? 'n/d' : k === 'taxa' ? `${(v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%` : k === 'tempo_medio_s' ? `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s` : k === 'retencao_pct' ? `${Math.round(v)}%` : fmtN(Math.round(v));
+/** Agrega a última medição dos episódios dados, por rede e métrica: { valor, estado: 'ok'|'trava'|'vazio'|'nao', motivo } */
+function agregar(eps) {
+  const out = {};
+  for (const r of REDES) {
+    out[r] = {};
+    const ms = eps.map((e) => ultimaMetrica(e, r)).filter(Boolean);
+    const motivo = ms.map((m) => m.indisponivel || m.faltam).find(Boolean) ?? '';
+    for (const [k, , modo] of METRICAS) {
+      if (!POSSIVEL[r].includes(k)) { out[r][k] = { estado: 'nao' }; continue; }
+      const vals = ms.map((m) => (k === 'taxa' ? taxaDe(m) : m[k])).filter((v) => v != null && !Number.isNaN(v));
+      if (vals.length) {
+        let valor;
+        if (k === 'taxa') { const tv = ms.reduce((s, m) => s + (m.views ?? 0), 0); const ti = ms.reduce((s, m) => s + (m.views ? INTERACOES.reduce((a, c) => a + (m[c] ?? 0), 0) : 0), 0); valor = tv ? ti / tv : null; }
+        else valor = modo === 'media' ? vals.reduce((a, b) => a + b, 0) / vals.length : vals.reduce((a, b) => a + b, 0);
+        out[r][k] = { estado: 'ok', valor, n: vals.length };
+      } else out[r][k] = ms.length ? { estado: 'trava', motivo: motivo || 'a permissão atual não fornece este dado' } : { estado: 'vazio' };
+    }
+  }
+  return out;
+}
+const celMetrica = (k, c) => c.estado === 'ok' ? fmtMetrica(k, c.valor)
+  : c.estado === 'trava' ? `<span class="cel-trava" title="${esc(c.motivo)}">🔒</span>`
+  : c.estado === 'nao' ? '<span class="cel-nao" title="Esta rede não oferece este dado">·</span>' : '<span class="muted">—</span>';
+function tabelaInteracoes(eps) {
+  const ag = agregar(eps);
+  return `<div class="rolagem"><table><thead><tr><th>Dado</th>${REDES.map((r) => `<th class="n">${tagRede(r)}</th>`).join('')}</tr></thead><tbody>
+    ${METRICAS.map(([k, nome]) => `<tr><td>${nome}</td>${REDES.map((r) => `<td class="n">${celMetrica(k, ag[r][k])}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  <div class="legenda-cel"><span>— ainda sem medição</span><span>🔒 falta permissão (toque/passe o mouse para ver qual)</span><span>· a rede não oferece este dado</span></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">Taxa de interação = (curtidas + comentários + compartilhamentos + salvamentos + republicações + citações) ÷ visualizações.</p>`;
+}
+let filtroInt = { metrica: 'views', rede: '' };
+function renderInteracoes() {
+  const el = $('[data-painel=interacoes]');
+  const publicados = D.episodios.filter((e) => Object.keys(e.metricas?.ultima ?? {}).length);
+  const opcoes = METRICAS.filter(([k]) => k !== 'inscritos');
+  el.innerHTML = `<div class="grade">
+    <div class="caixa c12"><h2>Interações por rede</h2><p class="sub">Soma da última medição de cada vídeo (tempo médio e retenção: média). ${publicados.length} vídeo(s) com medição.</p>${tabelaInteracoes(D.episodios)}</div>
+    <div class="caixa c6"><h2>Comparar redes</h2><div class="filtros-linha"><label for="f-met" class="muted">Dado:</label><select id="f-met">${opcoes.map(([k, nome]) => `<option value="${k}">${nome}</option>`).join('')}</select></div><div id="cmp-redes"></div></div>
+    <div class="caixa c6"><h2>Onde cada rede está</h2><p class="sub">O que já é medido e o que depende de permissão.</p><div id="estado-redes"></div></div>
+    <div class="caixa c12"><h2>Interações por episódio</h2><div class="filtros-linha"><label for="f-rede-int" class="muted">Rede:</label><select id="f-rede-int"><option value="">Todas (soma)</option>${REDES.map((r) => `<option value="${r}">${NOME_REDE[r]}</option>`).join('')}</select><span class="muted">Clique num episódio para ver o detalhe.</span></div><div id="tb-int"></div></div>
+  </div>`;
+  $('#f-met').value = filtroInt.metrica; $('#f-rede-int').value = filtroInt.rede;
+  const ag = agregar(D.episodios);
+  const desenharCmp = () => {
+    const k = filtroInt.metrica;
+    const itens = REDES.map((r) => { const c = ag[r][k]; return { rotulo: tagRede(r), v: c.estado === 'ok' ? c.valor : 0, texto: c.estado === 'ok' ? fmtMetrica(k, c.valor) : c.estado === 'nao' ? 'não existe nesta rede' : c.estado === 'trava' ? '🔒 sem permissão' : 'sem medição', cor: corRede(r) }; });
+    $('#cmp-redes').innerHTML = itens.some((i) => i.v) ? barrasHorizontais(itens) : '<p class="muted">Ainda sem medições deste dado. Os números aparecem algumas horas depois das publicações.</p>';
+  };
+  $('#estado-redes').innerHTML = `<table><tbody>${REDES.map((r) => {
+    const ok = POSSIVEL[r].filter((k) => ag[r][k].estado === 'ok').length, trava = POSSIVEL[r].filter((k) => ag[r][k].estado === 'trava');
+    const motivo = trava.length ? ag[r][trava[0]].motivo : '';
+    const txt = ok === 0 && !trava.length ? '<span class="muted">aguardando a primeira medição</span>' : `${ok} de ${POSSIVEL[r].length} dados medidos${trava.length ? ` · <span class="cel-trava" title="${esc(motivo)}">🔒 ${trava.length} dependem de permissão</span>` : ' ✓'}`;
+    return `<tr><td>${tagRede(r)}</td><td>${txt}</td></tr>`; }).join('')}</tbody></table>`;
+  const desenharTab = () => {
+    const r = filtroInt.rede;
+    const cols = METRICAS.filter(([k]) => (r ? POSSIVEL[r].includes(k) : ['views', 'likes', 'comments', 'shares', 'saves', 'taxa'].includes(k)));
+    const linhas = publicados.map((e) => {
+      const m = r ? ultimaMetrica(e, r) : null;
+      const val = (k) => {
+        if (r) return m && !m.indisponivel ? (k === 'taxa' ? taxaDe(m) : m[k] ?? null) : null;
+        const c = agregar([e]); const vs = REDES.map((x) => c[x][k]).filter((y) => y.estado === 'ok');
+        if (k === 'taxa') { const t = REDES.map((x) => ultimaMetrica(e, x)).filter((y) => y && y.views); const tv = t.reduce((a, y) => a + y.views, 0); return tv ? t.reduce((a, y) => a + INTERACOES.reduce((b, z) => b + (y[z] ?? 0), 0), 0) / tv : null; }
+        return vs.length ? vs.reduce((a, y) => a + y.valor, 0) : null;
+      };
+      return { e, v: Object.fromEntries(cols.map(([k]) => [k, val(k)])) };
+    }).sort((a, b) => (b.v.views ?? -1) - (a.v.views ?? -1));
+    $('#tb-int').innerHTML = linhas.length ? `<div class="rolagem"><table><thead><tr><th class="n">#</th><th>Episódio</th>${cols.map(([, nome]) => `<th class="n">${nome}</th>`).join('')}</tr></thead><tbody>${linhas.map(({ e, v }) => `<tr class="clicavel" data-id="${e.id}"><td class="n">${e.ordem}</td><td><b>${esc(e.titulo)}</b></td>${cols.map(([k]) => `<td class="n">${v[k] == null ? '<span class="muted">n/d</span>' : fmtMetrica(k, v[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<p class="muted">Nenhum vídeo medido ainda. A primeira medição acontece 1 hora depois de cada publicação.</p>';
+    $('#tb-int').querySelectorAll('tr.clicavel').forEach((tr) => tr.addEventListener('click', () => abrirDetalhe(tr.dataset.id)));
+  };
+  $('#f-met').addEventListener('change', (ev) => { filtroInt.metrica = ev.target.value; desenharCmp(); });
+  $('#f-rede-int').addEventListener('change', (ev) => { filtroInt.rede = ev.target.value; desenharTab(); });
+  desenharCmp(); desenharTab(); ligarDicas(el);
+}
 function renderGeral() {
   const c = D.contagem, el = $('[data-painel=geral]');
   const custo = D.episodios.reduce((s, e) => s + (e.custo ?? 0), 0);
@@ -491,6 +588,7 @@ function abrirDetalhe(id, redeTexto) {
       </div>
     </div>
     <div class="caixa" style="margin-top:18px"><h2>Publicações</h2><p class="sub">Status, horário e última medição em cada rede.</p>${linhasPub ? `<table><thead><tr><th>Rede</th><th>Status</th><th>Quando</th><th>Link</th><th class="n">Última medição</th></tr></thead><tbody>${linhasPub}</tbody></table>` : '<p class="muted">Ainda não agendado.</p>'}</div>
+    <div class="caixa" style="margin-top:18px"><h2>Interações por rede</h2><p class="sub">Última medição de cada rede.</p>${tabelaInteracoes([e])}</div>
     ${caixaTextos(e)}
     <div class="caixa" style="margin-top:18px"><h2>Visualizações ao longo do tempo</h2><p class="sub">Horas desde a publicação (escala logarítmica).</p>
       <div class="legenda">${Object.keys(e.metricas?.serie ?? {}).map((r) => tagRede(r)).join('')}</div>${graficoCrescimento(e)}</div>
@@ -506,6 +604,7 @@ function abrirDetalhe(id, redeTexto) {
   ligarDicas($('#folha'));
 }
 document.addEventListener('click', (ev) => {
+  const tv = ev.target.closest('.cel-trava'); if (tv) { mostrarDica(ev, esc(tv.title)); setTimeout(esconderDica, 3500); return; }
   const c = ev.target.closest('[data-copiar-tiktok]'); if (c) { const ep = D.episodios.find((x) => x.id === c.dataset.copiarTiktok); if (ep?.textos?.tiktok) copiar(ep.textos.tiktok.texto, c); return; }
   const v = ev.target.closest('[data-ver-textos]'); if (v) abrirDetalhe(v.dataset.verTextos, 'tiktok');
 });
@@ -520,9 +619,9 @@ function abrir(dados) {
   $('#app').classList.remove('oculto');
   $('#gerado').textContent = `Atualizado em ${fmtData(D.gerado_em)} · produção ${D.config.producao_em_massa ? 'ligada' : 'pausada'} · publicação ${D.config.publicacao_automatica ? 'ligada' : 'pausada'}`;
   $('#rodape').textContent = `Voz: ${D.config.voz ?? '—'} · ${D.config.episodios_por_dia ?? 1} episódio(s) por dia · dados criptografados (AES-256-GCM); a senha nunca sai deste aparelho.`;
-  renderGeral(); renderEpisodios(); renderDesempenho(); renderAgenda(); renderOcorrencias();
+  renderGeral(); renderEpisodios(); renderInteracoes(); renderDesempenho(); renderAgenda(); renderOcorrencias();
   const aba = location.hash.slice(1);
-  if (['geral', 'episodios', 'desempenho', 'agenda', 'ocorrencias'].includes(aba)) mostrarAba(aba);
+  if (['geral', 'episodios', 'interacoes', 'desempenho', 'agenda', 'ocorrencias'].includes(aba)) mostrarAba(aba);
   if (aba.startsWith('ep=')) { mostrarAba('episodios'); abrirDetalhe(decodeURIComponent(aba.slice(3))); }
 }
 iniciar();
